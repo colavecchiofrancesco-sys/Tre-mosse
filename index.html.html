@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tre Mosse</title>
+<meta name="claude:search" content="Tre Mosse è una piccola app a lezioni per italiani con corsi di scacchi, inglese e spagnolo. Si risponde a quiz brevi ed esercizi di pronuncia, si guadagnano punti e si sbloccano le lezioni successive.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eef1fb;--card:#fff;--ink:#1d2147;--line:#c9cfee;--ok:#13795b;--no:#b3263e;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15172e;--card:#222548;--ink:#eef0ff;--line:#454a7d;--ok:#5fd3ab;--no:#ff8b9c;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#15172e;--card:#222548;--ink:#eef0ff;--line:#454a7d;--ok:#5fd3ab;--no:#ff8b9c;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{--c:#6a3df0;margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 Fredoka,system-ui,sans-serif}
+main{max-width:30rem;margin:auto;padding:1rem}
+h1{margin:0;font-size:2.6rem}h2{margin:1.4rem 0 .6rem;font-size:1.7rem}
+.hero{background:var(--c);color:#fff;border-radius:28px;padding:1.3rem 1.4rem}.hero p{margin:.4rem 0}
+nav{display:flex;gap:.4rem;margin:1rem 0}nav button{font-size:.95rem;text-align:center;padding:.6rem .2rem}nav button.on{border-color:var(--c);background:var(--c);color:#fff}
+button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-bottom-width:6px;border-radius:18px;padding:.85rem 1rem;width:100%;margin:.35rem 0;text-align:left;cursor:pointer;transition:transform .1s}
+button:active:enabled{transform:translateY(3px)}button:disabled{cursor:default;opacity:.55}
+button.ok,button.no{opacity:1;border-color:var(--ok)}button.no{border-color:var(--no)}
+button.step{display:block;width:72%;border-radius:40px;text-align:center;margin:.8rem 0}
+.s1{margin-left:14%!important}.s2{margin-left:28%!important}.s3{margin-left:14%!important}
+button.now{border-color:var(--c);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 25%,transparent)}
+.go{background:var(--c);border-color:#0004;color:#fff;text-align:center}
+.top{display:flex;justify-content:space-between;gap:1rem}
+.bar{height:14px;background:#8884;border-radius:9px;overflow:hidden;margin:.5rem 0}.bar i{display:block;height:100%;background:#ffc93c}
+.board{display:grid;grid-template-columns:repeat(8,1fr);max-width:20rem;margin:1rem auto}
+.board span{aspect-ratio:1;display:grid;place-items:center;font:min(8vw,2.1rem)/1 serif;background:#e9e4f7;color:#111}
+.board span.d{background:#8f8ac4}
+main{padding-bottom:6rem}
+.tabs{margin:0;position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);padding:.3rem .3rem calc(.3rem + env(safe-area-inset-bottom,0px));z-index:5}
+.tabs button{margin:0 2px;padding:.3rem 0;text-align:center;font-size:.75rem;border:0;border-radius:12px}.tabs button.on{background:var(--c);color:#fff}
+input{font:inherit;box-sizing:border-box;width:100%;padding:.8rem;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.play{display:grid;grid-template-columns:repeat(8,1fr)}
+.play button{margin:0;padding:0;border:0;border-radius:0;aspect-ratio:1;text-align:center;font:min(9vw,2.4rem)/1 serif;background:#e9e4f7;color:#111;min-width:0}
+.play button.d{background:#8f8ac4}.play button.sel{background:#ffc93c}.play button.hint{box-shadow:inset 0 0 0 4px #13795b}
+.fx{position:fixed;top:-2rem;font-size:1.6rem;pointer-events:none;z-index:9;animation:fall 1.3s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}
+button.ok{animation:pop .45s}@keyframes pop{50%{transform:scale(1.06)}}
+.splash{position:fixed;inset:0;z-index:20;display:grid;place-content:center;text-align:center;background:#6a3df0;color:#fff;font-size:2.6rem;animation:bye .4s 1.4s forwards}
+.splash b{font-size:5rem;animation:jump .7s 2}@keyframes jump{50%{transform:translateY(-30px) rotate(-12deg)}}
+@keyframes bye{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.fx{display:none}.splash b,button.ok{animation:none}}
+nav:not(.tabs){flex-wrap:wrap}nav:not(.tabs) button{flex:1 0 30%;width:auto}
+.play{margin:0 -.7rem;border:4px solid #35422f;border-radius:6px}
+.play button{position:relative;background:#eeeed2;font-size:min(10.5vw,2.8rem);opacity:1}.play button.d{background:#6f9657}
+.play button.w{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 2px 3px #000}.play button.bk{color:#111}
+.play button.last{background:#f4e76a}.play button.sel{background:#6ec6ff}
+.play button.chk{background:#e8384f;box-shadow:inset 0 0 0 4px #7d0014}
+.play button.hint::before{content:"";position:absolute;inset:36%;border-radius:50%;background:#0007}.play button.hint.bk{box-shadow:inset 0 0 0 4px #0009}.play button.hint.bk::before{display:none}
+.play button::after{content:attr(data-c);position:absolute;left:2px;bottom:1px;font:600 10px/1 Fredoka,sans-serif;color:#222;text-shadow:none}
+.hero,main>h2,nav:not(.tabs),button.step,main>button:not(.step){animation:in .45s both}
+main:has(.play)>*{animation:none!important}
+@keyframes in{from{opacity:0;transform:translateY(24px) scale(.95)}}
+button.step:nth-of-type(2n){animation-delay:.1s}button.step:nth-of-type(3n){animation-delay:.2s}
+button.now{animation:in .45s both,pulse 1.4s .5s infinite}@keyframes pulse{50%{box-shadow:0 0 0 11px color-mix(in srgb,var(--c) 10%,transparent)}}
+button.no{animation:shake .45s!important}@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+button.ok{animation:pop .5s!important}
+.bar i{transition:width .6s;animation:grow .8s ease-out}@keyframes grow{from{width:0}}
+.tabs button.on{animation:pop .4s}
+.play span{display:inline-block;position:relative;z-index:2}
+.play button.chk{animation:alarm .7s infinite!important}@keyframes alarm{50%{filter:brightness(1.6)}}
+.big{position:fixed;left:0;right:0;top:35%;text-align:center;font-size:6rem;pointer-events:none;z-index:10;animation:boom 1s forwards}
+@keyframes boom{0%{transform:scale(0)}50%{transform:scale(1.3)}100%{transform:scale(1);opacity:0}}
+.trophy{font-size:7rem;text-align:center;animation:jump .7s 3}
+@media(prefers-reduced-motion:reduce){*,.big{animation:none!important}.big{display:none}}
+.hero.gold{background:linear-gradient(120deg,#a86b00,#ffcf3a,#a86b00);background-size:200% 100%;color:#241600;animation:shine 2s linear infinite}@keyframes shine{to{background-position:-200% 0}}
+.avatar{width:7rem;height:7rem;margin:auto;border-radius:50%;display:grid;place-items:center;overflow:hidden;color:#fff;font-size:4.5rem;border:4px solid var(--line)}.avatar img{width:100%;height:100%;object-fit:cover}
+@media(prefers-reduced-motion:reduce){.hero.gold{animation:none}}
+body{background:radial-gradient(circle at 10% 15%,color-mix(in srgb,var(--c) 40%,transparent),transparent 45%),radial-gradient(circle at 90% 75%,#ff7ab655,transparent 45%),var(--bg);background-attachment:fixed;min-height:100vh}
+.tabs,nav:not(.tabs) button{background:color-mix(in srgb,var(--card) 55%,transparent);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);border:1px solid #fff8;box-shadow:inset 0 1px 1px #fff9,0 8px 24px #0003}
+.tabs{left:.5rem;right:.5rem;bottom:calc(.5rem + env(safe-area-inset-bottom,0px));padding:.4rem;border-radius:28px}
+.tabs button{background:transparent;font-size:.68rem;font-weight:600;line-height:1.5;border-radius:22px;white-space:pre-line}
+nav:not(.tabs) button.on{background:var(--c)}
+details p{margin:.3rem 0}summary{cursor:pointer;font-weight:600}
+.play.flip,.play.flip span{rotate:180deg}
+.promo{position:fixed;inset:0;z-index:25;background:#000a;display:flex;flex-direction:column;justify-content:center;padding:2rem;color:#fff;text-align:center}
+</style>
+</head>
+<body>
+<div class="splash" aria-hidden="true"><b>♞</b>Tre Mosse</div>
+<main id="app"></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script>
+// Ogni domanda: [testo, risposta giusta, errata, errata, posizione facoltativa]
+const C={
+"♞ Scacchi":{
+"I pezzi":[["Come si muove l’alfiere?","In diagonale","In linea retta","A forma di L"],["Quale pezzo può saltare sugli altri?","Il cavallo","La torre","La donna"],["Quanti pedoni ha ogni giocatore all’inizio?","8","6","10"],["Che pezzo è questo?","La torre","L’alfiere","Il re","8/8/8/3R4/8/8/8/8"],["Quanto vale di solito la donna?","9 punti","5 punti","3 punti"],["Come si muove la torre?","In linea retta","In diagonale","A forma di L"],["Come si muove il cavallo?","A forma di L","In diagonale","Solo in avanti"],["Di quante case si muove di norma il re?","Una","Due","Quante vuole"],["Il pedone cattura…","In diagonale in avanti","Dritto in avanti","All’indietro"],["Quanto vale di solito la torre?","5 punti","3 punti","9 punti"]],
+"Regole speciali":[["Nell’arrocco, di quante case si muove il re?","Due","Una","Tre"],["Un pedone che arriva in fondo…","Viene promosso","Esce dal gioco","Torna indietro"],["Se non hai mosse legali e non sei sotto scacco è…","Stallo, patta","Scacco matto","Sconfitta"],["La presa al varco riguarda…","I pedoni","I cavalli","Le torri"],["Si può arroccare mentre si è sotto scacco?","No","Sì","Solo dal lato corto"],["Chi muove per primo?","Il bianco","Il nero","Chi è più giovane"],["Alla sua prima mossa il pedone può avanzare di…","Una o due case","Tre case","Quante vuole"],["Si può arroccare se il re ha già mosso?","No","Sì","Solo se è tornato indietro"],["Il re può andare in una casa attaccata?","No, mai","Sì, sempre","Solo nel finale"],["Con la regola delle 50 mosse è patta se non ci sono…","Catture né mosse di pedone","Scacchi né arrocchi","Mosse di donna"]],
+"Tattica":[["Muove il bianco: quale mossa dà matto?","Te8","Te7","Ta1","6k1/5ppp/8/8/8/8/8/4R1K1"],["Muove il bianco: trova la forchetta a re e torre.","Cc7+","Cf6+","Cb4","r3k3/8/8/3N4/8/8/8/4K3"],["Un pezzo che non può muoversi perché scoprirebbe il re è…","Inchiodato","Promosso","Arroccato"],["Che cosa conviene fare in apertura?","Sviluppare i pezzi","Muovere sempre la donna","Spingere solo i pedoni laterali"],["Attaccare due pezzi insieme si chiama…","Forchetta","Arrocco","Stallo"],["Attacchi un pezzo di valore che, spostandosi, lascia catturare quello dietro. È…","Un’infilata","Un’inchiodatura","Una promozione"],["Muovi un pezzo e si apre l’attacco di un altro. È…","Un attacco di scoperta","Una presa al varco","Uno stallo"],["Cedere materiale per ottenere un vantaggio è un…","Sacrificio","Arrocco","Finale"],["In caso di scacco doppio si può solo…","Muovere il re","Interporre un pezzo","Arroccare"],["Un pezzo attaccato e non difeso è…","In presa","Inchiodato","Promosso"]],
+"Scacco matto":[["Muove il bianco: quale mossa dà matto?","Db8","Db2","De1","7k/8/6K1/8/8/8/8/1Q6"],["Lo scacco matto è…","Uno scacco senza difesa","Un qualsiasi scacco","La cattura della donna"],["Quale pezzo da solo, con il re, NON può dare matto?","L’alfiere","La torre","La donna"],["Come si esce da uno scacco?","Muovendo, parando o catturando","Arroccando","Saltando il turno"],["Muove il bianco: dai matto.","Th8","Ta1","Th7","k7/8/1K6/8/8/8/8/7R"],["Muove il bianco: matto con le due torri.","Tb8","Ta8","Te1","4k3/R7/8/8/8/8/8/1R4K1"],["Il matto del barbiere del bianco colpisce la casa…","f7","a7","h1"],["Il matto più rapido possibile arriva dopo…","2 mosse per parte","1 mossa per parte","6 mosse per parte"],["Il matto del corridoio colpisce il re…","Sull’ultima traversa","Al centro","Dopo la promozione"],["Con re e donna contro re bisogna evitare…","Lo stallo","L’arrocco","Ogni scacco"]],
+"Finali":[["Nel finale il re di solito deve essere…","Attivo, verso il centro","Fermo nell’angolo","Sempre arroccato"],["Re contro re è…","Patta","Vittoria del bianco","Matto"],["Un pedone passato è un pedone che…","Non ha pedoni avversari a fermarlo","È già stato catturato","Si muove di due case"],["La stessa posizione ripetuta tre volte permette di…","Chiedere la patta","Vincere","Riprendere un pezzo"],["L’opposizione è una tecnica che riguarda…","I due re","Le due donne","I due cavalli"],["Nei finali la torre di solito sta bene…","Dietro il pedone passato","Ferma nell’angolo","Accanto al proprio re, sempre"],["La regola del quadrato dice se…","Il re raggiunge il pedone","Si può arroccare","Il cavallo è bloccato"],["Alfieri di colore opposto nel finale spesso portano alla…","Patta","Vittoria immediata","Promozione"],["Re e alfiere contro re è…","Patta","Matto in due","Vittoria del bianco"],["Quando si promuove, di solito si sceglie…","La donna","Il re","Un altro pedone"]]},
+"🇬🇧 Inglese":{
+"Saluti":[["“Buongiorno” (al mattino)","Good morning","Good night","Goodbye"],["“How are you?” significa","Come stai?","Quanti anni hai?","Dove sei?"],["“Per favore”","Please","Sorry","Thanks"],["“See you later” significa","A dopo","Ci vediamo ieri","Guarda lì"],["“Mi chiamo Luca”","My name is Luca","I call Luca","Me is Luca"]],
+"Cibo":[["“Acqua”","Water","Wine","Milk"],["“Bread” significa","Pane","Burro","Birra"],["“Vorrei un caffè”","I’d like a coffee","I like to coffee","I am a coffee"],["“Apple” significa","Mela","Ananas","Pera"],["“Il conto, per favore”","The bill, please","The count, please","The note, please"]],
+"Presente":[["She ___ in Rome.","lives","live","living"],["They ___ students.","are","is","am"],["___ you like chess?","Do","Does","Are"],["He ___ not play.","does","do","is"],["I ___ 20 years old.","am","have","has"]],
+"Viaggi":[["“Dov’è la stazione?”","Where is the station?","When is the station?","Who is the station?"],["“Ticket” significa","Biglietto","Etichetta","Tasca"],["“A sinistra”","On the left","On the right","Straight on"],["“How much is it?” significa","Quanto costa?","Quanto è grande?","Quante ne vuoi?"]],
+"Passato":[["Yesterday I ___ to school.","went","go","gone"],["She ___ a film last night.","watched","watch","watching"],["___ you see him?","Did","Do","Were"],["We ___ happy.","were","was","did"]]},
+"🇪🇸 Spagnolo":{
+"Saluti":[["“Ciao”","Hola","Adiós","Vale"],["“Buenas noches” significa","Buonanotte","Buongiorno","Buon appetito"],["“Grazie”","Gracias","Por favor","De nada"],["“¿Cómo te llamas?” significa","Come ti chiami?","Come stai?","Chi chiami?"],["“Scusa”","Perdón","Salud","Claro"]],
+"Cibo":[["“Burro” in spagnolo significa","Asino","Burro","Birra"],["“Burro” (da spalmare)","Mantequilla","Burro","Manteca de cacao"],["“La cuenta, por favor” significa","Il conto, per favore","Il racconto, per favore","La culla, per favore"],["“Manzana” significa","Mela","Melanzana","Mandorla"],["“Vorrei dell’acqua”","Quisiera agua","Querría aceite","Soy agua"]],
+"Presente":[["Yo ___ italiano.","soy","eres","es"],["Tú ___ en Madrid.","vives","vivo","vive"],["Nosotros ___ ajedrez.","jugamos","juegamos","juegan"],["Ella ___ veinte años.","tiene","es","tienes"],["El libro ___ en la mesa.","está","es","hay"]],
+"Viaggi":[["“Dov’è la stazione?”","¿Dónde está la estación?","¿Cuándo es la estación?","¿Quién es la estación?"],["“Billete” significa","Biglietto","Bolletta","Birillo"],["“A sinistra”","A la izquierda","A la derecha","Todo recto"],["“¿Cuánto cuesta?” significa","Quanto costa?","Quando parte?","Quante coste?"]],
+"Passato":[["Ayer yo ___ a la escuela.","fui","voy","iré"],["Ella ___ una película anoche.","vio","ve","verá"],["Nosotros ___ en casa ayer.","estuvimos","estamos","estaremos"],["¿Tú ___ paella ayer?","comiste","comes","comerás"]]}};
+// Frasi da pronunciare: [frase, significato]
+for(const [c,lang,list] of [["🇬🇧 Inglese","en-GB",[["Good morning","Buongiorno"],["My name is Luca","Mi chiamo Luca"],["I would like a coffee","Vorrei un caffè"],["Where is the station?","Dov’è la stazione?"]]],["🇪🇸 Spagnolo","es-ES",[["Buenos días","Buongiorno"],["Me llamo Luca","Mi chiamo Luca"],["Quisiera un café","Vorrei un caffè"],["¿Dónde está la estación?","Dov’è la stazione?"]]]])C[c]["🎙️ Parla"]=list.map(p=>({say:p[0],it:p[1],lang}));
+const app=document.getElementById("app"),KEY="tremosse";
+let S={xp:0,done:{},day:"",streak:0};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}publish()};
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=tx(text);if(cls)e.className=cls;app.append(e);return e};
+const btn=(text,fn,cls)=>{const b=el("button",text,cls);b.onclick=fn;return b};
+const dayStr=o=>new Date(Date.now()-o*864e5).toDateString();
+const L=["B1 · Intermedio","B2 · Avanzato","C1 · Esperto","C2 · Madrelingua"];
+[[["If it rains, I ___ at home.","will stay","stayed","would stay"],["I have lived here ___ 2020.","since","for","from"],["“Actually” significa","In realtà","Attualmente","Azione"],["The book ___ by Orwell.","was written","wrote","has writing"]],
+[["If I ___ rich, I would travel.","were","am","will be"],["“To give up” significa","Arrendersi","Regalare","Alzarsi"],["She suggested ___ a taxi.","taking","to take","take"],["By June I ___ my degree.","will have finished","finish","have finished"]],
+[["Hardly ___ arrived when it began.","had we","we had","we have"],["“A blessing in disguise”","Un male che si rivela un bene","Una benedizione finta","Un travestimento"],["I’d rather you ___ now.","left","leave","will leave"],["“Thorough” significa","Accurato","Attraverso","Sebbene"]],
+[["“To beat around the bush”","Menare il can per l’aia","Fare giardinaggio","Battere un record"],["Were it not ___ you, I’d fail.","for","by","of"],["“Ubiquitous” significa","Onnipresente","Ambiguo","Unico"],["“It’s raining cats and dogs”","Piove a dirotto","Ci sono animali","Che confusione"]]].forEach((q,i)=>C["🇬🇧 Inglese"][L[i]]=q);
+[[["Espero que ___ bien.","estés","estás","estar"],["Cuando era niño, ___ al fútbol.","jugaba","jugué","juego"],["“Embarazada” significa","Incinta","Imbarazzata","Abbracciata"],["Trabajo aquí ___ hace un año.","desde","por","para"]],
+[["Si tuviera dinero, ___.","viajaría","viajaré","viajo"],["“Echar de menos” significa","Sentire la mancanza","Buttare via","Sottrarre"],["Me alegro de que ___ venido.","hayas","has","habrás"],["“Aún no” significa","Non ancora","Mai più","Nemmeno"]],
+[["Si lo ___ sabido, habría ido.","hubiera","habría","había"],["“Estar en las nubes”","Essere distratto","Essere felicissimo","Volare"],["Por mucho que ___, no lo hará.","insistas","insistes","insistirás"],["“Sin embargo” significa","Tuttavia","Senza impiccio","Inoltre"]],
+[["“Tomar el pelo” significa","Prendere in giro","Tagliare i capelli","Spettinare"],["“No tener pelos en la lengua”","Parlare senza peli sulla lingua","Essere muto","Parlare piano"],["“Efímero” significa","Passeggero","Efficace","Femminile"],["Sea como ___, iremos.","sea","es","será"]]].forEach((q,i)=>C["🇪🇸 Spagnolo"][L[i]]=q);
+const T={"Numeri e tempo":["due,tre,cinque,dieci,venti,cento,oggi,domani,ieri,settimana,mese,anno","two,three,five,ten,twenty,one hundred,today,tomorrow,yesterday,week,month,year","dos,tres,cinco,diez,veinte,cien,hoy,mañana,ayer,semana,mes,año","deux,trois,cinq,dix,vingt,cent,aujourd’hui,demain,hier,semaine,mois,année","zwei,drei,fünf,zehn,zwanzig,hundert,heute,morgen,gestern,Woche,Monat,Jahr","dois,três,cinco,dez,vinte,cem,hoje,amanhã,ontem,semana,mês,ano","ni,san,go,jū,nijū,hyaku,kyō,ashita,kinō,shū,tsuki,toshi"],
+"Famiglia e casa":["madre,padre,sorella,fratello,figlio,amico,casa,porta,finestra,tavolo,letto,cucina","mother,father,sister,brother,son,friend,house,door,window,table,bed,kitchen","madre,padre,hermana,hermano,hijo,amigo,casa,puerta,ventana,mesa,cama,cocina","mère,père,sœur,frère,fils,ami,maison,porte,fenêtre,table,lit,cuisine","Mutter,Vater,Schwester,Bruder,Sohn,Freund,Haus,Tür,Fenster,Tisch,Bett,Küche","mãe,pai,irmã,irmão,filho,amigo,casa,porta,janela,mesa,cama,cozinha","haha,chichi,ane,ani,musuko,tomodachi,ie,doa,mado,tēburu,beddo,daidokoro"],
+"Cibo e bevande":["pane,acqua,latte,formaggio,uovo,carne,pesce,riso,mela,vino,sale,zucchero","bread,water,milk,cheese,egg,meat,fish,rice,apple,wine,salt,sugar","pan,agua,leche,queso,huevo,carne,pescado,arroz,manzana,vino,sal,azúcar","pain,eau,lait,fromage,œuf,viande,poisson,riz,pomme,vin,sel,sucre","Brot,Wasser,Milch,Käse,Ei,Fleisch,Fisch,Reis,Apfel,Wein,Salz,Zucker","pão,água,leite,queijo,ovo,carne,peixe,arroz,maçã,vinho,sal,açúcar","pan,mizu,gyūnyū,chīzu,tamago,niku,sakana,kome,ringo,wain,shio,satō"],
+"Verbi":["essere,avere,fare,andare,venire,mangiare,bere,dormire,parlare,leggere,scrivere,vedere","to be,to have,to do,to go,to come,to eat,to drink,to sleep,to speak,to read,to write,to see","ser,tener,hacer,ir,venir,comer,beber,dormir,hablar,leer,escribir,ver","être,avoir,faire,aller,venir,manger,boire,dormir,parler,lire,écrire,voir","sein,haben,machen,gehen,kommen,essen,trinken,schlafen,sprechen,lesen,schreiben,sehen","ser,ter,fazer,ir,vir,comer,beber,dormir,falar,ler,escrever,ver","desu,motsu,suru,iku,kuru,taberu,nomu,neru,hanasu,yomu,kaku,miru"],
+"Frasi utili":["ciao,grazie,per favore,scusa,sì,no,non capisco,parli inglese?,quanto costa?,dov’è il bagno?,mi chiamo…,arrivederci","hello,thank you,please,sorry,yes,no,I don’t understand,do you speak English?,how much is it?,where is the toilet?,my name is…,goodbye","hola,gracias,por favor,perdón,sí,no,no entiendo,¿hablas inglés?,¿cuánto cuesta?,¿dónde está el baño?,me llamo…,adiós","salut,merci,s’il vous plaît,pardon,oui,non,je ne comprends pas,parlez-vous anglais ?,combien ça coûte ?,où sont les toilettes ?,je m’appelle…,au revoir","hallo,danke,bitte,Entschuldigung,ja,nein,ich verstehe nicht,sprechen Sie Englisch?,was kostet das?,wo ist die Toilette?,ich heiße…,auf Wiedersehen","olá,obrigado,por favor,desculpe,sim,não,não entendo,fala inglês?,quanto custa?,onde é a casa de banho?,chamo-me…,adeus","konnichiwa,arigatō,onegai shimasu,sumimasen,hai,iie,wakarimasen,eigo o hanasemasu ka?,ikura desu ka?,toire wa doko desu ka?,watashi no namae wa…,sayōnara"],
+"Al ristorante":["menù,cameriere,il conto,forchetta,coltello,cucchiaio,bicchiere,piatto,colazione,pranzo,cena,mancia","menu,waiter,the bill,fork,knife,spoon,glass,plate,breakfast,lunch,dinner,tip","menú,camarero,la cuenta,tenedor,cuchillo,cuchara,vaso,plato,desayuno,almuerzo,cena,propina","menu,serveur,l’addition,fourchette,couteau,cuillère,verre,assiette,petit-déjeuner,déjeuner,dîner,pourboire","Speisekarte,Kellner,die Rechnung,Gabel,Messer,Löffel,Glas,Teller,Frühstück,Mittagessen,Abendessen,Trinkgeld","ementa,empregado,a conta,garfo,faca,colher,copo,prato,pequeno-almoço,almoço,jantar,gorjeta","menyū,uētā,okaikei,fōku,naifu,supūn,koppu,sara,asagohan,hirugohan,bangohan,chippu"],
+"Salute ed emergenze":["aiuto!,medico,mal di testa,febbre,medicina,dolore,polizia,ambulanza,fuoco,pericolo,uscita,sto male","help!,doctor,headache,fever,medicine,pain,police,ambulance,fire,danger,exit,I feel ill","¡ayuda!,médico,dolor de cabeza,fiebre,medicina,dolor,policía,ambulancia,fuego,peligro,salida,me siento mal","au secours !,médecin,mal de tête,fièvre,médicament,douleur,police,ambulance,feu,danger,sortie,je me sens mal","Hilfe!,Arzt,Kopfschmerzen,Fieber,Medikament,Schmerz,Polizei,Krankenwagen,Feuer,Gefahr,Ausgang,mir ist schlecht","socorro!,médico,dor de cabeça,febre,remédio,dor,polícia,ambulância,fogo,perigo,saída,sinto-me mal","tasukete!,isha,zutsū,netsu,kusuri,itami,keisatsu,kyūkyūsha,kaji,kiken,deguchi,kibun ga warui"],
+"Colori e aggettivi":["rosso,blu,verde,giallo,nero,bianco,grande,piccolo,nuovo,vecchio,caldo,freddo","red,blue,green,yellow,black,white,big,small,new,old,hot,cold","rojo,azul,verde,amarillo,negro,blanco,grande,pequeño,nuevo,viejo,caliente,frío","rouge,bleu,vert,jaune,noir,blanc,grand,petit,nouveau,vieux,chaud,froid","rot,blau,grün,gelb,schwarz,weiß,groß,klein,neu,alt,heiß,kalt","vermelho,azul,verde,amarelo,preto,branco,grande,pequeno,novo,velho,quente,frio","aka,ao,midori,kiiro,kuro,shiro,ōkii,chiisai,atarashii,furui,atsui,samui"],
+"Lavoro e scuola":["lavoro,scuola,ufficio,libro,penna,computer,insegnante,studente,riunione,compito,orario,stipendio","work,school,office,book,pen,computer,teacher,student,meeting,homework,schedule,salary","trabajo,escuela,oficina,libro,bolígrafo,ordenador,profesor,estudiante,reunión,deberes,horario,sueldo","travail,école,bureau,livre,stylo,ordinateur,professeur,étudiant,réunion,devoirs,horaire,salaire","Arbeit,Schule,Büro,Buch,Kugelschreiber,Computer,Lehrer,Student,Besprechung,Hausaufgaben,Stundenplan,Gehalt","trabalho,escola,escritório,livro,caneta,computador,professor,estudante,reunião,trabalho de casa,horário,salário","shigoto,gakkō,jimusho,hon,pen,pasokon,sensei,gakusei,kaigi,shukudai,jikanwari,kyūryō"],
+"Città e viaggi":["stazione,treno,aeroporto,biglietto,strada,albergo,ristorante,farmacia,ospedale,spiaggia,sinistra,destra","station,train,airport,ticket,street,hotel,restaurant,pharmacy,hospital,beach,left,right","estación,tren,aeropuerto,billete,calle,hotel,restaurante,farmacia,hospital,playa,izquierda,derecha","gare,train,aéroport,billet,rue,hôtel,restaurant,pharmacie,hôpital,plage,gauche,droite","Bahnhof,Zug,Flughafen,Fahrkarte,Straße,Hotel,Restaurant,Apotheke,Krankenhaus,Strand,links,rechts","estação,trem,aeroporto,bilhete,rua,hotel,restaurante,farmácia,hospital,praia,esquerda,direita","eki,densha,kūkō,kippu,michi,hoteru,resutoran,yakkyoku,byōin,hamabe,hidari,migi"]};
+["🇬🇧 Inglese","🇪🇸 Spagnolo","🇫🇷 Francese","🇩🇪 Tedesco","🇵🇹 Portoghese","🇯🇵 Giapponese"].forEach((c,k)=>{C[c]=C[c]||{};for(const ch in T){const it=T[ch][0].split(","),x=T[ch][k+1].split(",");C[c]["📖 "+ch]=it.map((w,i)=>{const [a,b]=i%2?[x,it]:[it,x];return[`“${a[i]}” significa`,b[i],b[(i+3)%12],b[(i+7)%12]]})}});
+for(const [c,lang,list] of [["🇫🇷 Francese","fr-FR","Bonjour=Buongiorno|Merci beaucoup=Grazie mille|Je m’appelle Luca=Mi chiamo Luca"],["🇩🇪 Tedesco","de-DE","Guten Morgen=Buongiorno|Vielen Dank=Grazie mille|Ich heiße Luca=Mi chiamo Luca"],["🇵🇹 Portoghese","pt-PT","Bom dia=Buongiorno|Muito obrigado=Grazie mille|Chamo-me Luca=Mi chiamo Luca"]])C[c]["🎙️ Parla"]=list.split("|").map(p=>({say:p.split("=")[0],it:p.split("=")[1],lang}));
+C["🔢 Matematica"]={
+"Basi":[["7 × 8","56","54","64"],["45 + 38","83","73","82"],["100 − 47","53","63","57"],["72 ÷ 9","8","9","7"]],
+"Frazioni e percentuali":[["1/2 + 1/4","3/4","2/6","1/6"],["20% di 150","30","20","35"],["2/3 × 3/4","1/2","5/7","8/9"],["0,75 in frazione","3/4","7/5","1/75"]],
+"Medie · Algebra":[["3x + 5 = 20, x = ?","5","15","3"],["(−4) × (−3)","12","−12","−7"],["2³","8","6","9"],["2x + 3x","5x","6x","5x²"]],
+"Medie · Geometria":[["Area del triangolo, base 6 e altezza 4","12","24","10"],["Somma degli angoli di un triangolo","180°","360°","90°"],["Cateti 3 e 4: l’ipotenusa è","5","7","6"],["Area del cerchio","πr²","2πr","πd"]],
+"Liceo · Equazioni":[["x² − 5x + 6 = 0","x = 2 o x = 3","x = −2 o x = −3","x = 1 o x = 6"],["(a + b)²","a² + 2ab + b²","a² + b²","a² + ab + b²"],["Se Δ < 0 le soluzioni reali sono","Nessuna","Una","Due"],["log₁₀ 1000","3","100","10"]],
+"Liceo · Analisi":[["Derivata di x²","2x","x","x²"],["sin 90°","1","0","−1"],["Derivata di una costante","0","1","La costante"],["Limite di 1/x per x → +∞","0","1","+∞"]]};
+let games=[],note="",db=null,uid=null,rows=[];
+async function publish(){if(!db||!uid||!S.join)return;try{const d=db.doc("board/"+uid),old=await d.get(),xp=Math.max(S.xp,old.exists?Number(old.data().xp)||0:0);await d.set({name:S.name||"Anonimo",av:S.av||"♞",xp})}catch(e){S.err=1;if(tab==="Amici")home()}}
+(async()=>{try{if(!window.claude)return;const d=await claude.use("db"),u=await claude.use("user");if(!d||!u)return;db=d;uid=await u.id();db.collection("games").onSnapshot(q=>{games=q.docs.map(x=>({...x.data(),id:x.id}));sync()},()=>{});db.collection("board").onSnapshot(q=>{rows=q.docs.map(x=>x.data());if(tab==="Amici"&&document.activeElement.tagName!=="INPUT")home()},()=>{});publish()}catch(e){}})();
+let cur=Object.keys(C)[0];
+const HUE={"♞ Scacchi":"#6a3df0","🇬🇧 Inglese":"#1463e0","🇪🇸 Spagnolo":"#d63a2f","🇫🇷 Francese":"#2745a8","🇩🇪 Tedesco":"#8a5a00","🇵🇹 Portoghese":"#0f7a4a","🇯🇵 Giapponese":"#b8285a","🔢 Matematica":"#0b7285"};
+function settle(){if(!S.day)return;const gap=Math.round((new Date(dayStr(0))-new Date(S.day))/864e5)-1;if(gap<1)return;if(S.streak&&(S.freeze||0)>=gap){S.freeze-=gap;S.day=dayStr(1)}else S.streak=0;save()}
+function corsi(){settle();if(!C[cur])cur=Object.keys(C)[0];
+app.innerHTML="";document.body.style.setProperty("--c",HUE[cur]);
+const alive=S.day===dayStr(0)||S.day===dayStr(1),names=Object.keys(C[cur]),n=names.filter(l=>S.done[cur+l]).length;
+el("div","","hero"+(alive&&S.streak>3?" gold":"")).innerHTML=`<h1>Tre Mosse</h1><p>⭐ ${S.xp} punti &nbsp; 🔥 Slancio ${alive?S.streak:0} &nbsp; 💎 ${S.gems||0} &nbsp; 🧊 ${S.freeze||0}</p>${alive&&S.streak>3?"<p>✨ Slancio dorato!</p>":""}<div class="bar"><i style="width:${n/names.length*100}%"></i></div><p>${n} di ${names.length} lezioni</p>`;
+app.lastChild.innerHTML=tx(app.lastChild.innerHTML);const nav=el("nav");for(const c in C){const t=btn(c,()=>{cur=c;home()},c===cur?"on":"");t.setAttribute("aria-pressed",c===cur);nav.append(t)}
+let open=true;names.forEach((l,i)=>{const d=S.done[cur+l],speaking=/Parla|📖/.test(l);const elo={"I pezzi":400,"Regole speciali":600,"Tattica":900,"Scacco matto":1100,"Finali":1300}[l];const b=btn((d?"✅ ":speaking||open?"▶️ ":"🔒 ")+l+(cur.startsWith("♞")&&elo?` · ${elo} Elo`:""),()=>play(cur+l,C[cur][l]),"step s"+i%4+(open&&!d?" now":""));b.disabled=!open&&!speaking&&!d;if(!speaking)open=!!d})}
+function speak(q,part,done){
+el("div","","bar").innerHTML=`<i style="width:${part*100}%"></i>`;
+el("h2",q.say).lang=q.lang;el("p",q.it);
+btn("🔊 Ascolta",()=>{try{const u=new SpeechSynthesisUtterance(q.say);u.lang=q.lang;u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){msg.textContent="Audio non disponibile qui."}});
+const R=window.SpeechRecognition||window.webkitSpeechRecognition,clean=t=>t.toLowerCase().replace(/ß/g,"ss").normalize("NFD").replace(/[^a-z ]/g,"").replace(/\s+/g," ").trim();
+let mic;if(R)mic=btn("🎙️ Parla",()=>{const r=new R();r.lang=q.lang;msg.textContent="Ti ascolto…";
+r.onresult=e=>{const h=e.results[0][0].transcript;if(clean(h)===clean(q.say)){msg.textContent="Ottima pronuncia! 🎉";party();skip.textContent="Continua"}else msg.textContent=`Ho capito “${h}”. Riprova.`};
+r.onerror=e=>{msg.textContent=e.error==="no-speech"?"Non ho sentito nulla, riprova.":"Microfono non disponibile: ripeti ad alta voce e premi il pulsante sotto."};
+try{r.start()}catch(e){}});
+const msg=el("p",R?"":"Qui il microfono non è disponibile: ripeti ad alta voce.");msg.setAttribute("role","status");
+const skip=btn("L’ho detto, avanti",done,"go");btn("Esci",home)}
+function board(f){const g=el("div","","board"),P={K:"♔",Q:"♕",R:"♖",B:"♗",N:"♘",P:"♙",k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"};
+f.split("/").forEach((row,y)=>{let x=0;for(const ch of row){for(let i=0;i<(+ch||1);i++,x++){const s=document.createElement("span");s.textContent=+ch?"":P[ch]+"\uFE0E";if((x+y)%2)s.className="d";g.append(s)}}})}
+function play(key,qs){
+const queue=[...qs],total=qs.length;let lives=total>8?5:3,good=0;
+(function next(){
+app.innerHTML="";
+if(!lives||!queue.length){
+if(lives){settle();S.done[key]=1;S.xp+=10+lives*2;S.gems=(S.gems||0)+10;if(S.day!==dayStr(0)){S.streak=S.day===dayStr(1)?S.streak+1:1;S.day=dayStr(0)}save()}
+if(lives){party();el("div","🏆","trophy")}el("h2",lives?"Lezione completata! 🎉":"Vite finite 💔");el("p",lives?`Hai guadagnato ${10+lives*2} punti e 10 gemme 💎.`:"Riprova: ora conosci le risposte.");
+if(!lives)btn("Riprova",()=>play(key,qs),"go");btn("Torna ai corsi",home,"go");return}
+const q=queue[0];
+if(q.say){speak(q,good/total,()=>{queue.shift();good++;next()});return}
+const t=el("div","","top");t.textContent="❤️".repeat(lives);const x=document.createElement("a");x.textContent="Esci";x.href="#";x.onclick=e=>{e.preventDefault();home()};x.style.color="inherit";t.append(x);
+el("div","","bar").innerHTML=`<i style="width:${good/total*100}%"></i>`;
+el("h2",q[0]);if(q[4])board(q[4]);
+const opts=q.slice(1,4).sort(()=>Math.random()-.5);
+const bs=opts.map(o=>btn(o,()=>{
+const right=o===q[1];
+bs.forEach((b,i)=>{b.disabled=true;if(opts[i]===q[1]){b.className="ok";b.textContent="✓ "+opts[i]}});
+queue.shift();if(right){good++;party()}else{lives--;queue.push(q);const w=bs[opts.indexOf(o)];w.className="no";w.textContent="✗ "+o}
+el("p",right?"Esatto!":"La risposta giusta era: "+q[1]).setAttribute("role","status");
+explain(q,o,key);btn("Continua",next,"go").focus()}))})()}
+function party(){const c=document.createElement("div");c.className="big";c.textContent="🌟";c.setAttribute("aria-hidden","true");document.body.append(c);setTimeout(()=>c.remove(),1100);for(let i=0;i<18;i++){const f=document.createElement("span");f.className="fx";f.textContent=["🎉","⭐","✨","♞"][i%4];f.style.left=Math.random()*95+"vw";f.style.animationDelay=Math.random()*.3+"s";document.body.append(f);setTimeout(()=>f.remove(),1800)}}
+const PAYLINK=""; // link di pagamento https (es. Stripe Payment Link)
+let tab="Corsi",game=null,sel=null;
+const EN={Corsi:["Courses","Cursos"],Maestro:["Coach","Maestro"],Amici:["Ranking","Ranking"],Profilo:["Profile","Perfil"],Dona:["Donate","Donar"],Opzioni:["Settings","Ajustes"]};
+const tr=k=>S.ui?EN[k][S.ui-1]:k;
+const shade=document.createElement("div");shade.style.cssText="position:fixed;inset:0;background:#000;pointer-events:none;z-index:30";document.body.append(shade);
+function apply(){shade.style.opacity=(S.dim||0)/100;if(S.theme)document.documentElement.dataset.theme=S.theme;else delete document.documentElement.dataset.theme}
+apply();
+function opzioni(){el("h2","⚙️ "+tr("Opzioni"));
+el("p","Tema");const n=el("nav");for(const [v,t] of [["","Automatico"],["light","Chiaro"],["dark","Scuro"]])n.append(btn(t,()=>{S.theme=v;save();apply();home()},(S.theme||"")===v?"on":""));
+el("p","Attenua la luminosità");const r=el("input");r.type="range";r.min=0;r.max=50;r.value=S.dim||0;r.setAttribute("aria-label","Attenua la luminosità");r.oninput=()=>{S.dim=+r.value;apply()};r.onchange=save;
+el("p","Lingua");const l=el("nav");["Italiano","English","Español"].forEach((t,i)=>l.append(btn(t,()=>{S.ui=i;save();build();home()},(S.ui||0)===i?"on":"")))}
+function home(){
+if(tab==="Corsi")corsi();else{app.innerHTML="";document.body.style.setProperty("--c","#6a3df0");({Maestro:maestro,Amici:amici,Profilo:profilo,Dona:dona,Opzioni:opzioni})[tab]()}
+const n=el("nav","","tabs");for(const [t,i] of [["Corsi","📚"],["Maestro","♟️"],["Amici","🏆"],["Profilo","♞"],["Dona","💜"],["Opzioni","⚙️"]]){const b=btn(i+" "+tr(t),()=>{tab=t;home();scrollTo(0,0)},t===tab?"on":"");n.append(b)}}
+const VAL={p:1,n:3,b:3.2,r:5,q:9,k:0};
+function score(){let v=0;game.board().forEach((r,y)=>r.forEach((p,x)=>{if(p)v+=(p.color===game.turn()?1:-1)*(VAL[p.type]+((x>1&&x<6&&y>1&&y<6)?.15:0))}));return v}
+function search(d,a,b){if(game.in_checkmate())return-1000-d;if(game.in_draw())return 0;if(!d)return quiet(a,b);for(const m of game.moves().sort((x,y)=>y.includes("x")-x.includes("x"))){game.move(m);const v=-search(d-1,-b,-a);game.undo();if(v>=b)return v;if(v>a)a=v}return a}
+const elo=()=>Math.max(300,500+150*Object.keys(S.done).filter(k=>k.startsWith("♞")).length+(S.adj||0));
+function quiet(a,b){const v=score();if(v>=b)return v;if(v>a)a=v;for(const m of game.moves()){if(!m.includes("x"))continue;game.move(m);const w=-quiet(-b,-a);game.undo();if(w>=b)return w;if(w>a)a=w}return a}
+// Motore di analisi (scacchiera 0x88)
+const PV={p:1,n:3,b:3.2,r:5,q:9,k:200},DIR={n:[14,18,31,33,-14,-18,-31,-33],b:[15,17,-15,-17],r:[1,16,-1,-16]};DIR.q=DIR.k=[...DIR.b,...DIR.r];
+function gen(B,c,caps){const out=[];for(let f=0;f<120;f++){const p=B[f];if(f&136||!p||(p===p.toUpperCase())!==(c>0))continue;const t=p.toLowerCase();
+const add=to=>{if(!caps||B[to])out.push([f,to,B[to]?10*PV[B[to].toLowerCase()]-PV[t]:0])},foe=to=>B[to]&&(B[to]===B[to].toUpperCase())!==(c>0);
+if(t==="p"){const d=c>0?-16:16,a=f+d;if(!(a&136)&&!B[a]){add(a);if((f>>4)===(c>0?6:1)&&!B[a+d])add(a+d)}for(const x of[a-1,a+1])if(!(x&136)&&foe(x))add(x)}
+else for(const d of DIR[t])for(let to=f+d;!(to&136);to+=d){if(B[to]){if(foe(to))add(to);break}add(to);if(t==="n"||t==="k")break}}return out.sort((a,b)=>b[2]-a[2])}
+function ev(B,c){let v=0;for(let f=0;f<120;f++){const p=B[f];if(f&136||!p)continue;const t=p.toLowerCase(),w=p===t?-1:1,x=f&15,y=f>>4;let s=PV[t];
+if(t==="p")s+=.03*(w>0?6-y:y-1)+(x>2&&x<5?.1:0);else if(t==="n"||t==="b"){s+=.04*(3.5-Math.max(Math.abs(x-3.5),Math.abs(y-3.5)));if(y===(w>0?7:0))s-=.25}else if(t==="k"&&(x<3||x>5))s+=.3;v+=w*s}return v*c}
+function nega(B,c,d,a,b){const q=d<=0;if(q){const v=ev(B,c);if(v>=b||d<-5)return v;if(v>a)a=v}
+for(const [f,to] of gen(B,c,q)){const old=B[to],p=B[f];if(old&&old.toLowerCase()==="k")return 500+d;B[to]=p.toLowerCase()==="p"&&(to<8||to>111)?(c>0?"Q":"q"):p;B[f]=0;const v=-nega(B,-c,d-1,-b,-a);B[f]=p;B[to]=old;if(v>=b)return v;if(v>a)a=v}return a}
+function judge(g,mv){const val=m=>{const done=g.move(m);let v;if(g.in_checkmate())v=1000;else if(g.in_draw()||g.in_stalemate())v=0;else{const B=Array(128).fill(0);g.board().forEach((r,y)=>r.forEach((p,x)=>{if(p)B[y*16+x]=p.color==="w"?p.type.toUpperCase():p.type}));v=-nega(B,g.turn()==="w"?1:-1,3,-1e4,1e4)}g.undo();return Math.max(-30,Math.min(30,v))};
+const all=g.moves(),vals=all.map(val).sort((x,y)=>y-x),mine=val(mv),top=vals[0],loss=top-mine;
+const done=g.move(mv),sac=done.piece!=="p"&&VAL[done.piece]-(VAL[done.captured]||0)>=2&&g.moves({verbose:true}).some(m=>m.to===done.to);g.undo();
+let tag=loss<.05?"✅ Migliore":loss<.3?"⭐ Ottima":loss<.7?"👍 Buona":loss<1.4?"❓ Imprecisione":loss<2?"❌ Errore":"💥 Blunder ??";
+if(loss<.05&&all.length>1&&top-vals[1]>=1.5)tag="❗ Great !";
+if(loss<.3&&sac&&mine>-.5)tag="💎 Brilliant !!";
+if(loss>=1.4&&top>=2&&mine>-1)tag="🎯 Miss (occasione mancata)";
+return{san:done.san,tag}}
+function analyze(now){const h=now.history({verbose:true}),g=new Chess(),out=[];let i=0;now.analyzing=true;
+(function step(){if(game!==now)return;if(i>=h.length){now.rev=out;now.analyzing=false;if(tab==="Maestro")home();return}
+const m=h[i];if(m.color==="w"){const r=judge(g,m.san);if(out.length<5&&/Migliore|Ottima|Buona/.test(r.tag))r.tag="📖 Apertura";out.push(r)}g.move(m.san);i++;
+const el=document.getElementById("progress");if(el)el.textContent=`Analizzo la partita… ${Math.round(i/h.length*100)}%`;setTimeout(step,20)})()}
+function choose(c,go){const o=document.createElement("div");o.className="promo";o.setAttribute("role","dialog");o.innerHTML="<p>Scegli il pezzo</p>";
+for(const [k,n,i] of [["q","Donna","♛"],["r","Torre","♜"],["b","Alfiere","♝"],["n","Cavallo","♞"]]){const b=document.createElement("button");b.textContent=i+" "+tx(n);b.onclick=()=>{o.remove();go(k)};o.append(b)}document.body.append(o)}
+function reply(){if(game.pvp||game.stop||game.game_over()||game.turn()!=="b")return;const e=elo(),all=game.moves();let best=all[Math.random()*all.length|0],top=-1e9;
+if(Math.random()>=(1100-e)/900)for(const m of all){game.move(m);const v=-search(e<800?0:1,-1e9,1e9)+Math.random()*(e<1100?.8:.15);game.undo();if(v>top){top=v;best=m}}
+game.move(best);if(tab==="Maestro"&&app.querySelector(".play"))home()}
+function maestro(){
+el("h2",game&&game.oid?"Partita online 🌐":game&&game.pvp?"Sfida tra amici 👥":"Maestro Oreste ♞");
+if(!window.Chess){el("p","La scacchiera non si è caricata. Controlla la connessione e riapri l’app.");return}
+game=game||new Chess();
+const over=game.game_over()||!!game.stop,mate=game.in_checkmate(),won=mate&&game.turn()==="b";
+if(over&&!game.rated&&!game.pvp){game.rated=1;if(mate){S.adj=(S.adj||0)+(won?100:-75);if(won){if(!S.won)S.xp+=50;S.won=1;party()}save()}}
+if(!game.pvp)el("p",`Forza di Oreste: circa ${elo()} (stima del gioco, non un Elo ufficiale)`);
+const h=game.history({verbose:true}),last=h[h.length-1],opp=[...h].reverse().find(m=>m.color==="b"),N={p:"il pedone",n:"il cavallo",b:"l’alfiere",r:"la torre",q:"la donna",k:"il re"};
+if(opp&&!game.pvp)el("p",`Oreste ha mosso ${N[opp.piece]} da ${opp.from} a ${opp.to}${opp.captured?" e ha catturato "+N[opp.captured]:""}.`);
+el("p",game.pvp?(mate?`Scacco matto, vince il ${game.turn()==="w"?"nero":"bianco"}!`:over?"Partita finita.":(game.in_check()?"⚠️ Scacco! ":"")+`Tocca al ${game.turn()==="w"?"bianco":"nero"}.`):over?(won?"Scacco matto, hai vinto!":mate?"Scacco matto, ha vinto Oreste.":game.stop?"Partita interrotta.":"Patta."):game.turn()==="b"?"Oreste sta pensando…":game.in_check()?"⚠️ Il tuo re è sotto scacco!":"Tocca a te, giochi con il bianco.").setAttribute("role","status");
+if(game.oid)el("p",game.ready?`Giochi con il ${game.me==="w"?"bianco":"nero"} contro ${game.foe}.`:game.code?`Codice da dare al tuo amico: ${game.code}. In attesa…`:"Cerco un avversario… resta su questa pagina.");
+const taken=c=>h.filter(m=>m.color===c&&m.captured).map(m=>({p:"♟",n:"♞",b:"♝",r:"♜",q:"♛"})[m.captured]).join("");
+let diff=0;game.board().forEach(r=>r.forEach(p=>{if(p)diff+=(p.color==="w"?1:-1)*({p:1,n:3,b:3,r:5,q:9}[p.type]||0)}));
+for(const [c,n,v] of [["w","Bianco",diff],["b","Nero",-diff]])el("p",`${n} ha preso: ${taken(c)||"niente"}${v>0?"  +"+v:""}`);
+const g=el("div","","play"+(game.me==="b"?" flip":"")),moves=sel?game.moves({square:sel,verbose:true}):[],G={p:"♟",n:"♞",b:"♝",r:"♜",q:"♛",k:"♚"};
+game.board().forEach((r,y)=>r.forEach((p,x)=>{const sq="abcdefgh"[x]+(8-y),b=document.createElement("button"),chk=p&&p.type==="k"&&p.color===game.turn()&&game.in_check();
+b.textContent=p?G[p.type]+"\uFE0E":"";b.setAttribute("aria-label",sq+(p?" "+N[p.type]+(p.color==="w"?" bianco":" nero"):"")+(chk?" sotto scacco":""));
+b.dataset.c=(x?"":8-y+" ")+(y===7?"abcdefgh"[x]:"");const sp=document.createElement("span");sp.textContent=b.textContent;b.textContent="";b.append(sp);
+b.className=[(x+y)%2?"d":"",p?(p.color==="w"?"w":"bk"):"",last&&(sq===last.from||sq===last.to)?"last":"",sq===sel?"sel":"",moves.some(m=>m.to===sq)?"hint":"",chk?"chk":""].join(" ");
+b.onclick=()=>{if(game.stop||game.busy||(!game.pvp&&game.turn()!=="w")||(game.oid&&(!game.ready||game.turn()!==game.me)))return;if(moves.some(m=>m.to===sq)){const now=game,from=sel,go=pr=>{if(game!==now)return;const mv={from,to:sq,promotion:pr};now.move(mv);sel=null;home();if(now.oid)send(now);else if(!now.pvp)setTimeout(reply,600)};
+if(moves.find(m=>m.to===sq).promotion)choose(now.turn(),go);else go("q")}else{sel=p&&p.color===game.turn()?sq:null;home()}};g.append(b)}));
+if(last&&h.length!==game.seen){game.seen=h.length;const at=q=>g.children["abcdefgh".indexOf(q[0])+(8-q[1])*8],a=at(last.from),z=at(last.to);if(!matchMedia("(prefers-reduced-motion:reduce)").matches)z.firstChild.animate([{transform:`translate(${a.offsetLeft-z.offsetLeft}px,${a.offsetTop-z.offsetTop}px)`},{transform:"none"}],{duration:500,easing:"ease-out"})}
+if(over&&!game.pvp&&!game.rev){if(!game.analyzing&&game.history().length)setTimeout(analyze,50,game),game.analyzing=true;if(game.analyzing)el("p","Analizzo la partita…").id="progress"}
+const rv=game.rev||[];if(over&&rv.length&&!game.pvp){const d=el("details");d.open=true;const sm=document.createElement("summary");sm.textContent="Revisione della partita";d.append(sm);rv.forEach((r,i)=>{const p=document.createElement("p");p.textContent=`${i+1}. ${r.san}: ${r.tag}`;d.append(p)});el("p","Analisi veloce e approssimativa.")}
+if(!over&&!game.pvp&&game.history().length)btn("🏁 Termina e analizza",()=>{if(game.busy)return;game.stop=true;sel=null;home()});
+if(over&&h.length)replay(h);
+btn("♞ Nuova partita con Oreste",()=>{leave();game=new Chess();sel=null;home()},"go");btn("👥 Amico sullo stesso telefono",()=>{leave();game=new Chess();game.pvp=true;sel=null;home()});online()}
+const me=()=>S.name||"Anonimo";
+function start(id,color,d){game=new Chess();Object.assign(game,{pvp:true,oid:id,me:color,code:d.code,ready:!!d.b,foe:color==="w"?d.bn:d.wn});sel=null;note="";home()}
+function leave(){if(game&&game.oid&&!game.ready)db.doc("games/"+game.oid).delete().catch(()=>{});note=""}
+function fail(){note="Non riesco a collegarmi. Chi ti ha mandato l’app deve darti il permesso di interagire.";home()}
+async function create(code){leave();const id="g"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),d={w:uid,wn:me(),b:"",bn:"",m:[],t:Date.now(),code};try{await db.doc("games/"+id).set(d);start(id,"w",d)}catch(e){fail()}}
+async function join(code){const d=games.find(x=>!x.b&&x.w!==uid&&x.code===code&&Date.now()-x.t<6e5);if(!d){if(!code)return create("");note="Nessuna sfida aperta con questo codice.";return home()}
+leave();const {id,...n}=d;n.b=uid;n.bn=me();try{await db.doc("games/"+id).set(n);start(id,"b",n)}catch(e){fail()}}
+async function send(g){const d=games.find(x=>x.id===g.oid);if(!d)return;const {id,...n}=d;n.m=g.history();try{await db.doc("games/"+id).set(n)}catch(e){fail()}}
+function sync(){const g=game;if(!g||!g.oid)return;const d=games.find(x=>x.id===g.oid);if(!d)return;
+if(g.me==="b"&&d.b!==uid){game=null;note="Il posto era già preso: riprova.";}else{let changed=!g.ready&&!!d.b;if(changed){g.ready=true;g.foe=g.me==="w"?d.bn:d.wn}
+for(let i=g.history().length;i<(d.m||[]).length;i++){if(!g.move(d.m[i]))break;sel=null;changed=true}if(!changed)return}
+if(tab==="Maestro")home()}
+function online(){el("h2","Online 🌐");if(!db||!uid){el("p","Le partite online non sono disponibili in questa visualizzazione.");return}
+btn("🎲 Avversario casuale",()=>join(""),"go");btn("🔑 Crea una sfida con codice",()=>create(String(1000+Math.random()*9000|0)));
+const i=el("input");i.placeholder="Codice dell’amico";i.inputMode="numeric";btn("Entra con il codice",()=>{if(i.value.trim())join(i.value.trim())});if(note)el("p",note)}
+function replay(h){el("h2","🎬 Replay");const info=el("p"),g=el("div","","play"+(game.me==="b"?" flip":"")),rv=game.pvp?[]:game.rev||[];let i=0,timer=0;
+info.setAttribute("role","status");
+const show=n=>{i=Math.max(0,Math.min(h.length,n));const c=new Chess();h.slice(0,i).forEach(m=>c.move(m.san));const m=h[i-1];g.innerHTML="";
+c.board().forEach((r,y)=>r.forEach((p,x)=>{const sq="abcdefgh"[x]+(8-y),b=document.createElement("button"),sp=document.createElement("span");sp.textContent=p?{p:"♟",n:"♞",b:"♝",r:"♜",q:"♛",k:"♚"}[p.type]+"\uFE0E":"";b.append(sp);
+b.className=[(x+y)%2?"d":"",p?(p.color==="w"?"w":"bk"):"",m&&(sq===m.from||sq===m.to)?"last":"",p&&p.type==="k"&&p.color===c.turn()&&c.in_check()?"chk":""].join(" ");g.append(b)}));
+const tag=m&&m.color==="w"&&rv[(i-1)/2];info.textContent=m?`Mossa ${Math.ceil(i/2)} di ${Math.ceil(h.length/2)}, ${m.color==="w"?"bianco":"nero"}: ${m.san}${tag?" · "+tag.tag:""}`:"Posizione iniziale"};
+const bar=el("nav"),stop=()=>{clearInterval(timer);timer=0;auto.textContent="▶ Guarda"};
+const ctl=(t,label,fn)=>{const b=btn(t,fn);b.setAttribute("aria-label",label);bar.append(b);return b};
+ctl("⏮","Inizio",()=>{stop();show(0)});ctl("◀","Mossa precedente",()=>{stop();show(i-1)});ctl("▶","Mossa successiva",()=>{stop();show(i+1)});ctl("⏭","Fine",()=>{stop();show(h.length)});
+const auto=ctl("▶ Guarda","Riproduci la partita",()=>{if(timer)return stop();if(i===h.length)show(0);auto.textContent="⏸ Pausa";timer=setInterval(()=>{if(!g.isConnected||i>=h.length)return stop();show(i+1)},900)});
+show(0)}
+let sample=null;(async()=>{try{if(window.claude)sample=await claude.use("sample")}catch(e){}})();
+function explain(q,scelta,corso){if(!sample)return;const out=document.createElement("p");out.setAttribute("role","status");out.style.whiteSpace="pre-wrap";
+const b=btn("💡 Spiegami la risposta",async()=>{b.disabled=true;out.textContent="Sto pensando…";
+try{const r=await sample(`Sei un insegnante gentile. Spiega in ${["italiano","inglese","spagnolo"][S.ui||0]}, in massimo 4 frasi semplici e senza markdown, perché la risposta corretta è corretta e, se lo studente ha sbagliato, perché la sua non lo è. Se la domanda sembra sbagliata, dillo. Lezione: ${corso}. Domanda: ${q[0]} Risposta corretta: ${q[1]}. Risposta dello studente: ${scelta}.${q[4]?" Posizione scacchistica FEN: "+q[4]:""}`,{onText:({text})=>{out.textContent=text}});out.textContent=r.text}
+catch(e){out.textContent=e.code==="not_granted"?"Spiegazione non disponibile: non hai dato il permesso.":"Non riesco a spiegare adesso, riprova tra poco.";b.disabled=e.code==="not_granted"}});app.append(out)}
+const pack=()=>btoa(encodeURIComponent(JSON.stringify([S.name||"Anonimo",S.av||"♞",S.xp])));
+function amici(){
+S.friends=S.friends||[];
+el("h2","🏆 Classifica XP");
+const list=rows.length?rows.map(r=>[String(r.name),String(r.av),Number(r.xp)||0]):[[S.name||"Tu",S.av||"♞",S.xp],...S.friends];
+list.sort((a,b)=>b[2]-a[2]).slice(0,20).forEach((f,i)=>el("p",`${["🥇","🥈","🥉"][i]||i+1+"."} ${f[1]} ${f[0]}: ${f[2]} XP`));
+if(db&&uid){if(!S.join){el("p","Entrando, nome, avatar e XP saranno visibili a chi usa l’app.");btn("Entra in classifica",()=>{S.join=1;S.err=0;save();home()},"go")}else if(S.err)el("p","Non riesco a salvare il tuo punteggio: chiedi il permesso di interagire a chi ti ha mandato l’app.")}else el("p","Classifica online non disponibile: vedi solo te e gli amici aggiunti con il codice.");
+el("h2","Amici");
+el("p","Il tuo codice: mandalo a un amico.");const mine=el("input");mine.value=pack();mine.readOnly=true;mine.onfocus=()=>mine.select();
+el("p","Aggiungi il codice di un amico:");const inp=el("input"),msg=el("p");
+btn("Aggiungi amico",()=>{try{const f=JSON.parse(decodeURIComponent(atob(inp.value.trim())));const d=[String(f[0]).slice(0,20),String(f[1]).slice(0,4),Number(f[2])||0];S.friends=S.friends.filter(x=>x[0]!==d[0]).concat([d]);save();home()}catch(e){msg.textContent="Codice non valido: copialo per intero."}},"go");app.append(msg)}
+function avatar(){const d=el("div","","avatar");d.style.background=S.bg||"#6a3df0";if(S.photo){const i=document.createElement("img");i.src=S.photo;i.alt="La tua foto";d.append(i)}else d.textContent=S.av||"♞"}
+function profilo(){settle();avatar();el("h2",S.name||"Crea il tuo profilo");
+const inp=el("input");inp.placeholder="Il tuo soprannome";inp.maxLength=20;inp.value=S.name||"";
+const keep=()=>{S.name=inp.value.trim();save();home()};
+el("p","Crea il tuo avatar");const row=el("nav");for(const a of ["♞","♛","♜","♝","♚","🦊","🐼","🦁"])row.append(btn(a,()=>{S.av=a;S.photo="";keep()},a===(S.av||"♞")&&!S.photo?"on":""));
+const cols=el("nav");for(const [c,n] of [["#6a3df0","Viola"],["#1463e0","Blu"],["#0f7a4a","Verde"],["#d63a2f","Rosso"],["#c48a00","Oro"]]){const x=btn(n,()=>{S.bg=c;keep()});x.style.borderColor=c;cols.append(x)}
+el("p","Oppure carica una foto (resta su questo dispositivo)");const f=el("input");f.type="file";f.accept="image/*";
+const err=el("p");f.onchange=()=>{const file=f.files[0];if(!file)return;const u=URL.createObjectURL(file),img=new Image();
+img.onload=()=>{const c=document.createElement("canvas"),m=Math.min(img.width,img.height);c.width=c.height=160;c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,160,160);S.photo=c.toDataURL("image/jpeg",.8);URL.revokeObjectURL(u);keep()};
+img.onerror=()=>{err.textContent="Non riesco a leggere questa immagine: provane un’altra."};img.src=u};
+btn("Salva profilo",keep,"go");
+el("h2","Negozio");el("p",`Hai 💎 ${S.gems||0} gemme e 🧊 ${S.freeze||0}/2 congelamenti. Ogni congelamento salva lo slancio per un giorno saltato.`);
+btn("🧊 Compra un congelamento (30 💎)",()=>{S.gems-=30;S.freeze=(S.freeze||0)+1;save();party();home()},"go").disabled=(S.gems||0)<30||(S.freeze||0)>=2;
+el("p","Il profilo resta solo su questo dispositivo, senza password.");el("h2","Badge");
+const n=Object.keys(S.done).length;
+for(const [t,ok] of [["🌱 Prima lezione",n>0],["📚 Cinque lezioni",n>=5],["💯 100 punti",S.xp>=100],["🔥 Tre giorni di fila",S.streak>=3],["🎙️ Prima pronuncia",Object.keys(S.done).some(k=>k.includes("Parla"))],["👥 Primo amico",(S.friends||[]).length>0],["👑 Hai battuto Oreste",!!S.won]])el("p",(ok?"":"🔒 ")+t).style.opacity=ok?1:.55}
+function dona(){
+el("h2","Sostieni Tre Mosse 💜");el("p","Si paga con carta sulla pagina sicura del servizio di pagamento. L’app non vede e non salva i dati della carta.");
+if(PAYLINK){const a=el("a","💳 Dona con carta");a.href=PAYLINK;a.target="_blank";a.rel="noopener";a.style.cssText="display:block;padding:1rem;color:inherit"}else{btn("💳 Dona con carta",()=>{}).disabled=true;el("p","Le donazioni non sono ancora attive.")}}
+const D=`Lingua|Language|Idioma
+Tema|Theme|Tema
+Automatico|Automatic|Automático
+Chiaro|Light|Claro
+Scuro|Dark|Oscuro
+Attenua la luminosità|Dim brightness|Atenuar el brillo
+Scacchi|Chess|Ajedrez
+Inglese|English|Inglés
+Spagnolo|Spanish|Español
+Francese|French|Francés
+Tedesco|German|Alemán
+Portoghese|Portuguese|Portugués
+Giapponese|Japanese|Japonés
+Matematica|Maths|Matemáticas
+Lezione completata!|Lesson complete!|¡Lección completada!
+Lezione|Lesson|Lección
+ lezioni| lessons| lecciones
+Slancio dorato!|Golden streak!|¡Racha dorada!
+Slancio|Streak|Racha
+Numeri e tempo|Numbers and time|Números y tiempo
+Famiglia e casa|Family and home|Familia y casa
+Città e viaggi|City and travel|Ciudad y viajes
+Cibo e bevande|Food and drink|Comida y bebida
+Verbi|Verbs|Verbos
+Frasi utili|Useful phrases|Frases útiles
+Al ristorante|At the restaurant|En el restaurante
+Salute ed emergenze|Health and emergencies|Salud y emergencias
+Colori e aggettivi|Colours and adjectives|Colores y adjetivos
+Lavoro e scuola|Work and school|Trabajo y escuela
+Parla|Speak|Habla
+Ascolta|Listen|Escucha
+L’ho detto, avanti|I said it, next|Lo he dicho, seguir
+Esci|Exit|Salir
+Esatto!|Correct!|¡Correcto!
+La risposta giusta era:|The right answer was:|La respuesta correcta era:
+Continua|Continue|Continuar
+Riprova|Try again|Reintentar
+Torna ai corsi|Back to courses|Volver a los cursos
+Vite finite|Out of lives|Sin vidas
+Spiegami la risposta|Explain the answer|Explícame la respuesta
+Come si dice|How do you say|Cómo se dice
+Quanto fa|What is|Cuánto es
+Dove può andare il pezzo?|Where can the piece go?|¿Adónde puede ir la pieza?
+Buongiorno|Good morning|Buenos días
+Grazie mille|Thank you very much|Muchas gracias
+Mi chiamo Luca|My name is Luca|Me llamo Luca
+Il tuo re è sotto scacco!|Your king is in check!|¡Tu rey está en jaque!
+Tocca a te, giochi con il bianco.|Your turn, you play white.|Te toca, juegas con blancas.
+Oreste sta pensando…|Oreste is thinking…|Oreste está pensando…
+Forza di Oreste: circa|Oreste’s strength: about|Fuerza de Oreste: unos
+Oreste ha mosso|Oreste moved|Oreste movió
+Nuova partita con Oreste|New game against Oreste|Nueva partida contra Oreste
+Amico sullo stesso telefono|Friend on the same phone|Amigo en el mismo teléfono
+Termina e analizza|Finish and analyse|Terminar y analizar
+Avversario casuale|Random opponent|Rival al azar
+Crea una sfida con codice|Create a challenge code|Crear reto con código
+Entra con il codice|Join with code|Entrar con código
+Classifica XP|XP leaderboard|Clasificación XP
+Entra in classifica|Join the leaderboard|Unirse a la clasificación
+Aggiungi amico|Add friend|Añadir amigo
+Amici|Friends|Amigos
+Salva profilo|Save profile|Guardar perfil
+Crea il tuo profilo|Create your profile|Crea tu perfil
+Crea il tuo avatar|Create your avatar|Crea tu avatar
+Negozio|Shop|Tienda
+Compra un congelamento|Buy a streak freeze|Comprar un protector
+Sostieni Tre Mosse|Support Tre Mosse|Apoya Tre Mosse
+Dona con carta|Donate by card|Donar con tarjeta
+Le donazioni non sono ancora attive.|Donations are not active yet.|Las donaciones aún no están activas.`.split("\n").map(r=>r.split("|")).sort((a,b)=>b[0].length-a[0].length);
+function tx(t){t=String(t);if(!S.ui)return t;const m=t.match(/^([^\p{L}]*)(.*)$/su),x=D.find(d=>d[0]===m[2]);if(x)return m[1]+x[S.ui];for(const d of D)if(d[0].length>5)t=t.split(d[0]).join(d[S.ui]);return t}
+const ORIG={...C},rnd=n=>Math.random()*n|0,mix=a=>a.sort(()=>Math.random()-.5);
+const FL=["🇬🇧 Inglese","🇪🇸 Spagnolo","🇫🇷 Francese","🇩🇪 Tedesco","🇵🇹 Portoghese","🇯🇵 Giapponese"];
+function mathQ(i){const L=i/20|0,a=2+rnd(10+i),b=2+rnd(9);let q,r;if(L<1){q=`${a+b} − ${b}`;r=a;if(i%2){q=`${a} + ${b}`;r=a+b}}else if(L<2){q=`${a} × ${b}`;r=a*b;if(i%2){q=`${a*b} ÷ ${b}`;r=a}}else if(L<3){q=`${b*10}% × ${a*10}`;r=a*b}else if(L<4){q=`${b}x + ${a} = ${b*a+a}, x = ?`;r=a}else{q=`f(x) = ${b}x² ; f′(${a}) = ?`;r=2*a*b}return["Quanto fa: "+q,String(r),String(r+1+rnd(3)),String(r-1-rnd(3))]}
+function chessQ(i){const k=i<20?"RB"[rnd(2)]:"RBNQK"[rnd(5)],x=rnd(8),y=rnd(8),ok=[],no=[];for(let v=0;v<8;v++)for(let u=0;u<8;u++){const X=Math.abs(u-x),Y=Math.abs(v-y);if(!X&&!Y)continue;(({R:!X||!Y,B:X===Y,N:X*Y===2,Q:!X||!Y||X===Y,K:X<2&&Y<2})[k]?ok:no).push("abcdefgh"[u]+(8-v))}mix(no);const f=Array.from({length:8},(_,r)=>r===y?(x||"")+k+(7-x||""):"8").join("/");return["Dove può andare il pezzo?",ok[rnd(ok.length)],no[0],no[1],f]}
+function build(){const u=S.ui||0;for(const c in C)delete C[c];
+for(const c in ORIG){const k=FL.indexOf(c);if(u&&k===u-1)continue;const o={};
+for(const [n,l] of Object.entries(ORIG[c])){if(u&&!/📖|Parla/.test(n))continue;o[n]=l}
+let P=[];if(k>=0)for(const ch in T){const a=T[ch][u].split(","),b=T[ch][k+1].split(",");a.forEach((w,j)=>P.push([w,b[j]]));if(u)o["📖 "+ch]=a.map((w,j)=>["Come si dice: "+w+"?",b[j],b[(j+3)%12],b[(j+7)%12]])}
+let n=Object.keys(o).filter(x=>!x.includes("Parla")).length;
+for(let i=0;n<100;i++,n++)o["Lezione "+(n+1)]=Array.from({length:8},(_,j)=>{if(k<0)return c.includes("Scacchi")?chessQ(i):mathQ(i);const p=(i*7+j)%P.length,[w,r]=P[p],w2=[...new Set(mix(P.map(z=>z[1])))].filter(z=>z!==r);return["Come si dice: "+w+"?",r,w2[0],w2[1]]});
+C[c]=o}}
+build();home();
+</script>
+<style>
+body::before,body::after{content:"";position:fixed;width:55vw;height:55vw;border-radius:50%;z-index:-1;filter:blur(30px);opacity:.45;background:var(--c);top:12%;left:-18vw;animation:drift 9s ease-in-out infinite alternate}
+body::after{background:#ff7ab6;top:auto;left:auto;bottom:8%;right:-18vw;animation-delay:-4s}
+@keyframes drift{to{transform:translate(18vw,12vh) scale(1.25)}}
+.tabs,nav:not(.tabs) button,main>button{position:relative;overflow:hidden;isolation:isolate}
+.tabs{position:fixed;background:linear-gradient(135deg,#ffffff40,#ffffff0d 45%,#ffffff26);backdrop-filter:blur(7px) saturate(190%);-webkit-backdrop-filter:blur(14px) saturate(190%);border:1px solid #ffffff73;box-shadow:inset 1px 1px 1px #fff,inset -1px -1px 2px #ffffff80,inset 0 0 18px #ffffff40,0 12px 32px #0004}
+.tabs::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(circle at var(--x,30%) 0%,#ffffff80,transparent 40%)}
+.rip{position:absolute;width:20px;height:20px;margin:-10px;border-radius:50%;background:#fff9;pointer-events:none;animation:rip .6s forwards}@keyframes rip{to{transform:scale(18);opacity:0}}
+.nitro{width:6rem;display:block;margin:0 auto;animation:float 2.4s ease-in-out infinite;cursor:pointer}
+.hero{position:relative}.hero .nitro{position:absolute;right:.8rem;top:.6rem;width:4.2rem}.hero p:first-of-type{font-size:.95rem;margin-top:1rem}
+.nitro .eye{transform-origin:center;transform-box:fill-box;animation:blink 3.5s infinite}
+@keyframes float{50%{transform:translateY(-7px) rotate(3deg)}}@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.nitro.happy{animation:happy .8s 2}@keyframes happy{40%{transform:translateY(-28px) rotate(-14deg) scale(1.15)}70%{transform:rotate(12deg)}}
+.nitro.sad{animation:sad 1s forwards}@keyframes sad{to{transform:translateY(8px) rotate(18deg);filter:grayscale(.6)}}
+.say{text-align:center;margin:.2rem 0;animation:in .4s both}
+main>p{animation:in .4s both}
+@media(prefers-reduced-motion:reduce){body::before,body::after,.nitro,.say,main>p{animation:none!important}.rip{display:none}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage id="map" result="m" preserveAspectRatio="none"/><feDisplacementMap in="SourceGraphic" in2="m" scale="38" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<script>
+// Liquid glass: rifrazione ai bordi (solo browser Chromium)
+function lens(bar){if(!navigator.userAgentData)return;const w=bar.offsetWidth,h=bar.offsetHeight;if(!w)return;const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d"),d=x.createImageData(w,h),edge=v=>v<18?((18-v)/18)**2:0;
+for(let j=0;j<h;j++)for(let i=0;i<w;i++){const p=(j*w+i)*4;d.data[p]=128+127*(edge(i)-edge(w-1-i));d.data[p+1]=128+127*(edge(j)-edge(h-1-j));d.data[p+2]=128;d.data[p+3]=255}
+x.putImageData(d,0,0);const m=document.getElementById("map");m.setAttribute("href",c.toDataURL());m.setAttribute("width",w);m.setAttribute("height",h);bar.style.backdropFilter="url(#lens) blur(3px) saturate(190%)"}
+function nitro(mood){const d=document.createElement("div");d.innerHTML=`<svg class="nitro ${mood||""}" viewBox="0 0 100 100" role="img" aria-label="Nitro"><path d="M28 92Q22 55 38 32L36 8L52 22Q84 24 90 58Q92 74 76 76Q66 77 58 66Q52 72 58 92Z" fill="#ffb02e" stroke="#4a2a00" stroke-width="4" stroke-linejoin="round"/><path d="M38 30Q16 42 22 80L32 70Q28 52 42 40Z" fill="#e8384f"/><g class="eye"><circle cx="58" cy="44" r="9" fill="#fff"/><circle cx="60" cy="45" r="5" fill="#241600"/></g><circle cx="80" cy="62" r="3" fill="#4a2a00"/></svg>`;const n=d.firstChild;n.onclick=()=>{n.classList.remove("happy");n.getBoundingClientRect();n.classList.add("happy")};return n}
+let lastBar=null;
+new MutationObserver(()=>{const a=document.getElementById("app"),hero=a.querySelector(".hero"),bar=a.querySelector(".tabs");
+if(hero&&!hero.querySelector(".nitro"))hero.append(nitro());
+const res=a.querySelector("button.no")||a.querySelector("button.ok"),end=a.querySelector(".trophy");
+if((res||end)&&!a.querySelector(".nitro")){const sad=!end&&!!a.querySelector("button.no"),n=nitro(sad?"sad":"happy"),t=document.createElement("p");t.className="say";t.textContent=(sad?["Dai, ci riproviamo!","Come on, try again!","¡Vamos, otra vez!"]:["Grande!","Great!","¡Genial!"])[S.ui||0];const at=a.querySelector("h2");at.before(n,t)}
+if(bar&&bar!==lastBar){lastBar=bar;lens(bar)}}).observe(document.getElementById("app"),{childList:true,subtree:true});
+addEventListener("pointerdown",e=>{const t=e.target.closest&&e.target.closest("button");if(!t||t.closest(".play")||t.disabled)return;const r=t.getBoundingClientRect(),o=document.createElement("span");o.className="rip";o.style.left=e.clientX-r.left+"px";o.style.top=e.clientY-r.top+"px";t.append(o);setTimeout(()=>o.remove(),600)});
+addEventListener("pointermove",e=>{const b=document.querySelector(".tabs");if(b)b.style.setProperty("--x",e.clientX/innerWidth*100+"%")});
+home();
+</script>
+</body>
+</html>
